@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshWave Laundry — Manajemen Laundry & Pelacakan Cucian</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header & Navigasi -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="2" width="18" height="20" rx="3"></rect>
+            <circle cx="12" cy="13" r="5"></circle>
+            <path d="M12 10a3 3 0 0 1 3 3"></path>
+            <circle cx="7" cy="6" r="1"></circle>
+            <circle cx="10" cy="6" r="1"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">FreshWave Laundry</h1>
+          <p class="brand-subtitle">Sistem Manajemen & Pelacakan Cucian</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navigasi Utama">
+        <button type="button" class="nav-btn active" data-tab="portal">Portal Pelanggan</button>
+        <button type="button" class="nav-btn" data-tab="kasir">Kasir & Order</button>
+        <button type="button" class="nav-btn" data-tab="layanan">Paket Layanan</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- TAB 1: PORTAL PELANGGAN -->
+    <section id="tab-portal" class="tab-panel active">
+      <div class="card hero-card">
+        <div class="hero-text">
+          <span class="badge badge-info">Lacak Real-Time</span>
+          <h2>Cek Status Cucian Anda</h2>
+          <p>Masukkan nomor resi yang tertera pada nota transaksi untuk memantau progres pencucian secara langsung.</p>
+        </div>
+
+        <form id="track-form" class="track-form">
+          <input
+            type="text"
+            id="track-input"
+            placeholder="Contoh: FW-2026-001"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Lacak Cucian</button>
+        </form>
+
+        <div class="demo-chips-wrapper">
+          <span class="demo-label">Coba contoh resi:</span>
+          <div id="demo-chips" class="demo-chips"></div>
+        </div>
+      </div>
+
+      <div id="track-result" class="track-result">
+        <div class="card empty-state">
+          <p>Masukkan kode resi atau klik salah satu contoh resi di atas untuk melihat detail progres cucian.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KASIR & MANAJEMEN ORDER -->
+    <section id="tab-kasir" class="tab-panel">
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <span class="kpi-label">Order Aktif</span>
+          <strong id="kpi-aktif" class="kpi-value">0</strong>
+          <span class="kpi-desc">Belum diambil pelanggan</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Sedang Diproses</span>
+          <strong id="kpi-proses" class="kpi-value text-warning">0</strong>
+          <span class="kpi-desc">Diterima, dicuci, disetrika</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Siap Diambil</span>
+          <strong id="kpi-siap" class="kpi-value text-primary">0</strong>
+          <span class="kpi-desc">Selesai packing</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Pendapatan Lunas</span>
+          <strong id="kpi-pendapatan" class="kpi-value text-success">Rp 0</strong>
+          <span class="kpi-desc">Total pembayaran terkonfirmasi</span>
+        </div>
+      </div>
+
+      <!-- Toolbar & Daftar Transaksi -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2>Daftar Transaksi Cucian</h2>
+            <p class="muted-text">Perbarui status cucian untuk menyinkronkan progres ke portal pelanggan.</p>
+          </div>
+          <button type="button" id="btn-open-order-modal" class="btn btn-primary">+ Buat Order Baru</button>
+        </div>
+
+        <div class="toolbar">
+          <input
+            type="search"
+            id="order-search"
+            class="input-control"
+            placeholder="Cari nama pelanggan atau nomor resi..."
+          />
+          <select id="order-filter" class="input-control">
+            <option value="ALL">Semua Status</option>
+            <option value="Diterima">Diterima</option>
+            <option value="Dicuci">Dicuci</option>
+            <option value="Disetrika">Disetrika</option>
+            <option value="Siap Diambil">Siap Diambil</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No. Resi</th>
+                <th>Pelanggan</th>
+                <th>Layanan</th>
+                <th>Total</th>
+                <th>Pembayaran</th>
+                <th>Status Proses</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="orders-empty" class="empty-state hidden">
+          <p>Tidak ada data transaksi yang sesuai dengan filter pencarian.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PAKET LAYANAN & TARIF -->
+    <section id="tab-layanan" class="tab-panel">
+      <div class="layout-two-col">
+        <div class="card">
+          <h2>Tambah Paket Layanan</h2>
+          <p class="muted-text mb-16">Layanan baru akan otomatis muncul pada formulir transaksi kasir.</p>
+
+          <form id="service-form" class="stack-form">
+            <div class="form-group">
+              <label for="srv-name">Nama Layanan</label>
+              <input type="text" id="srv-name" class="input-control" placeholder="Contoh: Cuci Sepatu Canvas" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="srv-unit">Satuan Hitung</label>
+                <select id="srv-unit" class="input-control">
+                  <option value="kg">Per Kilogram (kg)</option>
+                  <option value="pcs">Per Satuan (pcs)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="srv-duration">Estimasi Selesai</label>
+                <input type="text" id="srv-duration" class="input-control" placeholder="Contoh: 2 Hari" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="srv-price">Tarif (Rp)</label>
+              <input type="number" id="srv-price" class="input-control" min="1000" step="500" placeholder="15000" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Simpan Layanan</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h2>Daftar Paket & Tarif Aktif</h2>
+              <p class="muted-text">Kelola tarif layanan kiloan maupun satuan.</p>
+            </div>
+          </div>
+          <div id="services-grid" class="services-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 FreshWave Laundry — Sistem Informasi Manajemen Laundry</p>
+      <button type="button" id="btn-reset-demo" class="btn btn-outline btn-sm">Reset Data Demo</button>
+    </div>
+  </footer>
+
+  <!-- MODAL: TAMBAH ORDER BARU -->
+  <div id="modal-order" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-order-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-order-title">Transaksi Laundry Baru</h3>
+        <button type="button" id="btn-close-order-modal" class="icon-close" aria-label="Tutup">&times;</button>
+      </div>
+
+      <form id="order-form" class="stack-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ord-name">Nama Pelanggan</label>
+            <input type="text" id="ord-name" class="input-control" placeholder="Nama lengkap" required />
+          </div>
+          <div class="form-group">
+            <label for="ord-phone">No. WhatsApp / HP</label>
+            <input type="tel" id="ord-phone" class="input-control" placeholder="0812xxxxxxxx" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="ord-service">Pilih Paket Layanan</label>
+          <select id="ord-service" class="input-control" required></select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ord-qty">Berat / Jumlah (<span id="ord-qty-unit">kg</span>)</label>
+            <input type="number" id="ord-qty" class="input-control" min="0.5" step="0.5" value="1" required />
+          </div>
+          <div class="form-group">
+            <label for="ord-payment">Status Pembayaran</label>
+            <select id="ord-payment" class="input-control">
+              <option value="Belum Lunas">Belum Lunas (Bayar Nanti)</option>
+              <option value="Lunas">Lunas (Bayar Sekarang)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="ord-note">Catatan Cucian (Opsional)</label>
+          <input type="text" id="ord-note" class="input-control" placeholder="Contoh: Pisahkan baju putih, parfum lavender" />
+        </div>
+
+        <div class="total-box">
+          <span>Estimasi Total Biaya</span>
+          <strong id="ord-total-preview">Rp 0</strong>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-order" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan & Terbitkan Resi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NOTA DIGITAL -->
+  <div id="modal-receipt" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-receipt-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header no-print">
+        <h3 id="modal-receipt-title">Nota Digital Pelanggan</h3>
+        <button type="button" id="btn-close-receipt-modal" class="icon-close" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div id="receipt-body" class="receipt-paper"></div>
+
+      <div class="modal-actions no-print">
+        <button type="button" id="btn-copy-receipt" class="btn btn-outline">Salin Teks WA</button>
+        <button type="button" id="btn-print-receipt" class="btn btn-primary">Cetak Nota</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
